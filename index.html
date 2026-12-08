@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Fanus — Birleşme Animasyonu</title>
+  <meta name="description" content="Özelleştirilebilir cam fanus fizik ve nesne birleşme animasyonu. Kendi fotoğraflarınızı, sesinizi ve fizik ayarlarınızı seçip animasyonu başlatın.">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fanus">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+  <!-- ====================================================================
+       SCREEN 1: STUDIO SETUP
+       ==================================================================== -->
+  <div id="setup-screen" class="setup-screen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6"/>
+              <path d="M10 3v4.2a7.5 7.5 0 1 0 4 0V3"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 id="app-title" data-i18n="appTitle">Fanus</h1>
+            <p id="app-subtitle" data-i18n="appSubtitle">Fizik ve nesne birleşme animasyonu</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="pwa-install-btn" class="btn-install-pwa hidden" data-i18n="installAppBtn">Yükle</button>
+
+          <nav class="lang-switcher" aria-label="Language selection">
+            <button type="button" id="lang-tr-btn" class="lang-btn active" aria-pressed="true">
+              <span>TR</span>
+              <span class="lang-full">Türkçe</span>
+            </button>
+            <button type="button" id="lang-en-btn" class="lang-btn" aria-pressed="false">
+              <span>EN</span>
+              <span class="lang-full">English</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="config-column">
+
+        <!-- 1. Physics -->
+        <section class="panel" aria-labelledby="physics-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="physics-heading" data-i18n="physicsTitle">Fizik Ayarları</h2>
+              <p data-i18n="physicsDesc">Düşüş hızı ve çarpışma sekme oranı.</p>
+            </div>
+          </div>
+
+          <div class="physics-grid">
+            <div class="slider-field">
+              <div class="slider-top">
+                <label for="fall-speed-slider" class="slider-label" data-i18n="fallSpeedLabel">Düşüş Hızı</label>
+                <span id="fall-speed-readout" class="slider-readout">1.0x · Normal</span>
+              </div>
+              <input type="range" id="fall-speed-slider" class="range-input" min="0.4" max="2.5" step="0.1" value="1.0">
+              <div class="slider-scale">
+                <span data-i18n="fallSlow">0.4x</span>
+                <span data-i18n="fallDefault">1.0x</span>
+                <span data-i18n="fallFast">2.5x</span>
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-top">
+                <label for="bounce-rate-slider" class="slider-label" data-i18n="bounceRateLabel">Sekme Oranı</label>
+                <span id="bounce-rate-readout" class="slider-readout">1.20 · Enerjik</span>
+              </div>
+              <input type="range" id="bounce-rate-slider" class="range-input" min="0.20" max="1.50" step="0.05" value="1.20">
+              <div class="slider-scale">
+                <span data-i18n="bounceLow">0.20</span>
+                <span data-i18n="bounceNatural">0.80</span>
+                <span data-i18n="bounceHigh">1.50</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Fanus Shape -->
+        <section class="panel" aria-labelledby="vessel-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="vessel-heading" data-i18n="vesselTitle">Fanus Tipi</h2>
+              <p data-i18n="vesselDesc">Nesnelerin içinde sekip birleşeceği kap şekli.</p>
+            </div>
+          </div>
+
+          <div id="vessel-grid" class="vessel-grid" role="radiogroup" aria-label="Fanus type">
+            <button type="button" class="vessel-card active" data-vessel="classic" role="radio" aria-checked="true">
+              <div class="vessel-thumb" aria-hidden="true">
+                <svg width="36" height="40" viewBox="0 0 42 48" fill="none">
+                  <path d="M16 4h10M17.5 4v7.5M24.5 4v7.5" stroke="#d4dae4" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M24.5 11.5A15.5 15.5 0 1 1 17.5 11.5" fill="rgba(255,255,255,0.06)" stroke="#d4dae4" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="vessel-name" data-i18n="vesselClassic">Klasik</span>
+              <span class="vessel-desc" data-i18n="vesselClassicDesc">Yuvarlak küre</span>
+            </button>
+
+            <button type="button" class="vessel-card" data-vessel="flask" role="radio" aria-checked="false">
+              <div class="vessel-thumb" aria-hidden="true">
+                <svg width="36" height="40" viewBox="0 0 42 48" fill="none">
+                  <path d="M15 4h12M17 4v9L7.5 36.5C6.5 39.5 8.5 43 12 43h18c3.5 0 5.5-3.5 4.5-6.5L25 13V4" fill="rgba(255,255,255,0.06)" stroke="#d4dae4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="vessel-name" data-i18n="vesselFlask">Simya Şişesi</span>
+              <span class="vessel-desc" data-i18n="vesselFlaskDesc">Düz taban</span>
+            </button>
+
+            <button type="button" class="vessel-card" data-vessel="hourglass" role="radio" aria-checked="false">
+              <div class="vessel-thumb" aria-hidden="true">
+                <svg width="36" height="40" viewBox="0 0 42 48" fill="none">
+                  <path d="M16 4h10M17 4v6C9 12 8 20 14 26c-6 6-5 17 7 17s13-11 7-17c6-6 5-14-3-16V4" fill="rgba(255,255,255,0.06)" stroke="#d4dae4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="vessel-name" data-i18n="vesselHourglass">Kum Saati</span>
+              <span class="vessel-desc" data-i18n="vesselHourglassDesc">Çift hazne</span>
+            </button>
+
+            <button type="button" class="vessel-card" data-vessel="hexagon" role="radio" aria-checked="false">
+              <div class="vessel-thumb" aria-hidden="true">
+                <svg width="36" height="40" viewBox="0 0 42 48" fill="none">
+                  <path d="M16 4h10M17 4v8h-4L6 27.5 13 43h16l7-15.5L29 12h-4V4" fill="rgba(255,255,255,0.06)" stroke="#d4dae4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="vessel-name" data-i18n="vesselHexagon">Altıgen</span>
+              <span class="vessel-desc" data-i18n="vesselHexagonDesc">Açılı yüzey</span>
+            </button>
+
+            <button type="button" class="vessel-card" data-vessel="heart" role="radio" aria-checked="false">
+              <div class="vessel-thumb" aria-hidden="true">
+                <svg width="36" height="40" viewBox="0 0 42 48" fill="none">
+                  <path d="M16 4h10M17 4v10c-5-4-11 0-11 7 0 9 15 21 15 21s15-12 15-21c0-7-6-11-11-7V4" fill="rgba(255,255,255,0.06)" stroke="#e8b8c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="vessel-name" data-i18n="vesselHeart">Kalp</span>
+              <span class="vessel-desc" data-i18n="vesselHeartDesc">Kalp kap</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Object Hierarchy -->
+        <section class="panel" aria-labelledby="hierarchy-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="hierarchy-heading" data-i18n="hierarchyTitle">Nesneler (Küçükten Büyüğe)</h2>
+              <p data-i18n="hierarchyDesc">Aynı seviyedeki iki nesne değince bir üst seviyeye birleşir.</p>
+            </div>
+
+            <div class="hierarchy-actions">
+              <div class="count-stepper" role="group" aria-label="Object count">
+                <span class="stepper-label" data-i18n="objectCountLabel">Adet</span>
+                <button type="button" id="object-count-dec" class="stepper-btn" aria-label="Decrease object count">−</button>
+                <span id="object-count-value" class="count-value">7</span>
+                <button type="button" id="object-count-inc" class="stepper-btn" aria-label="Increase object count">+</button>
+              </div>
+
+              <label for="bulk-photo-input" id="bulk-upload-label" class="btn-secondary">
+                <span data-i18n="bulkUploadBtn">Toplu Seç</span>
+              </label>
+              <input type="file" id="bulk-photo-input" class="hidden" accept="image/*" multiple>
+            </div>
+          </div>
+
+          <div class="ratio-toolbar">
+            <label class="ratio-checkbox-label" for="keep-ratio-checkbox">
+              <input type="checkbox" id="keep-ratio-checkbox" checked>
+              <span data-i18n="keepRatioLabel">Oranı Koru</span>
+              <span class="ratio-hint-text" data-i18n="keepRatioHint">Birini değiştirince hepsi orantılı ölçeklenir</span>
+            </label>
+            <button type="button" id="reset-sizes-btn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.74rem;" data-i18n="resetSizesBtn">Sıfırla</button>
+          </div>
+
+          <div id="evolution-strip" class="evolution-strip" aria-label="Evolution preview"></div>
+          <div id="objects-list" class="objects-list"></div>
+        </section>
+
+        <!-- 4. Merge Sound & Voice Recorder + Sample Trimmer -->
+        <section class="panel" aria-labelledby="sound-heading">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="sound-heading" data-i18n="soundTitle">Birleşme Sesi</h2>
+              <p data-i18n="soundDesc">Mikrofonla kaydet, dosya yükle veya link ekle; seviye büyüdükçe ton kalınlaşır.</p>
+            </div>
+          </div>
+
+          <div class="sound-box">
+            <div class="sound-status-row">
+              <span id="active-sound-badge" class="sound-badge">Baloncuk (Varsayılan)</span>
+              <button type="button" id="test-sound-btn" class="btn-test-sound">
+                <span data-i18n="testSoundBtn">Dinle</span>
+              </button>
+            </div>
+
+            <div class="media-controls">
+              <button type="button" id="record-sound-btn" class="btn-mic-record">
+                <span class="mic-dot" aria-hidden="true"></span>
+                <span id="record-sound-label" data-i18n="recordMicBtn">Ses Kaydet</span>
+              </button>
+
+              <label for="sound-file-input" class="btn-secondary">
+                <span data-i18n="uploadAudioBtn">Dosya Yükle</span>
+              </label>
+              <input type="file" id="sound-file-input" class="hidden" accept="audio/*">
+
+              <div class="url-input-wrap">
+                <input
+                  type="url"
+                  id="sound-url-input"
+                  class="url-input"
+                  data-i18n-placeholder="soundUrlPlaceholder"
+                  placeholder="veya ses linki (https://...mp3)"
+                >
+                <button type="button" id="clear-sound-btn" class="clear-media-btn hidden" title="Varsayılan sese dön">×</button>
+              </div>
+            </div>
+
+            <p id="mic-error-msg" class="mic-error-msg hidden" role="alert"></p>
+
+            <!-- Audio Sample Cutter -->
+            <div id="audio-trimmer" class="audio-trimmer hidden">
+              <div class="trimmer-header">
+                <span class="trimmer-title" data-i18n="trimmerTitle">Ses Kesici</span>
+                <span id="trimmer-time-pill" class="trimmer-time-pill">0.00s – 1.00s · 1.00s</span>
+              </div>
+
+              <div id="waveform-stage" class="waveform-stage">
+                <canvas id="waveform-canvas"></canvas>
+              </div>
+
+              <div class="trimmer-sliders">
+                <div class="trim-slider-group">
+                  <div class="trim-slider-head">
+                    <label for="trim-start-slider" data-i18n="trimStartLabel">Başlangıç</label>
+                    <span id="trim-start-val">0.00s</span>
+                  </div>
+                  <input type="range" id="trim-start-slider" class="range-input" min="0" max="1" step="0.01" value="0">
+                </div>
+                <div class="trim-slider-group">
+                  <div class="trim-slider-head">
+                    <label for="trim-end-slider" data-i18n="trimEndLabel">Bitiş</label>
+                    <span id="trim-end-val">1.00s</span>
+                  </div>
+                  <input type="range" id="trim-end-slider" class="range-input" min="0" max="1" step="0.01" value="1">
+                </div>
+              </div>
+
+              <div class="trimmer-actions">
+                <span class="trimmer-hint" data-i18n="trimmerHint">Dalga formu üzerinde sürükleyerek kesebilirsiniz</span>
+                <div class="trimmer-btns">
+                  <button type="button" id="trim-preview-btn" class="btn-test-sound" data-i18n="trimPreviewBtn">Kısmı Dinle</button>
+                  <button type="button" id="trim-reset-btn" class="btn-secondary" data-i18n="trimResetBtn">Tümü</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Next CTA -->
+        <div class="cta-bar">
+          <button type="button" id="next-to-stage-btn" class="btn-primary-cta">
+            <span data-i18n="nextBtn">İlerle</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Quiet Editorial Instructions -->
+      <aside class="instructions-aside" aria-labelledby="instructions-heading">
+        <h2 id="instructions-heading" data-i18n="instTitle">Kısaca Nasıl Çalışır</h2>
+
+        <ol class="instructions-list">
+          <li>
+            <span class="step-num">01</span>
+            <span data-i18n="instStep1">Düşüş hızı, sekme oranı ve fanus şeklini seçin.</span>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <span data-i18n="instStep2">Nesneleri küçükten büyüğe ayarlayın. Şeffaf PNG'ler kendi şekliyle düşer; normal fotoğrafları Objeye Dönüştür ile ayırabilirsiniz.</span>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <span data-i18n="instStep3">Mikrofonla kendi sesinizi kaydedip veya MP3 ekleyip dalga formundan kısa bir sample kesin.</span>
+          </li>
+          <li>
+            <span class="step-num">04</span>
+            <span data-i18n="instStep4">İlerle ile fanus ekranına geçin; isterseniz Video Olarak Kaydet (MP4) açıp animasyonu kaydedin.</span>
+          </li>
+        </ol>
+
+        <div class="instructions-tip" data-i18n="instTip">
+          Fotoğraf eklenmeyen seviyelerde numaralı küreler otomatik kullanılır.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       SCREEN 2: FANUS ANIMATION STAGE
+       ==================================================================== -->
+  <div id="stage-screen" class="stage-screen hidden" aria-label="Fanus Animation Stage">
+    <button type="button" id="corner-back-btn" class="corner-escape-btn">
+      ← <span data-i18n="backToMenuShort">Menü</span>
+    </button>
+
+    <div id="rec-live-badge" class="rec-live-badge hidden" aria-live="polite">
+      <span class="rec-dot"></span>
+      <span id="rec-live-text">REC · MP4</span>
+    </div>
+
+    <div id="stage-frame" class="stage-frame">
+      <canvas id="fanus-canvas"></canvas>
+
+      <div id="prestart-overlay" class="stage-overlay">
+        <div class="start-card">
+          <button type="button" id="start-anim-btn" class="btn-start-stage">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <span id="start-btn-label" data-i18n="startBtn">Başlat</span>
+          </button>
+
+          <button type="button" id="record-toggle-btn" class="record-toggle-btn" aria-pressed="false">
+            <span id="record-check-box" class="record-check"></span>
+            <span data-i18n="saveAsVideoToggle">Video Olarak Kaydet (MP4)</span>
+          </button>
+
+          <span id="empty-jar-hint" class="start-subhint" data-i18n="emptyJarHint">Fanus hazır — başlatmak için basın</span>
+        </div>
+      </div>
+
+      <div id="complete-dock" class="complete-dock hidden">
+        <button type="button" id="download-video-btn" class="btn-download-video hidden">
+          <span id="download-video-label" data-i18n="downloadVideoBtn">Videoyu İndir (.MP4)</span>
+        </button>
+
+        <div class="complete-actions">
+          <button type="button" id="replay-anim-btn" class="btn-replay" data-i18n="replayBtn">Tekrarla</button>
+          <button type="button" id="back-to-menu-btn" class="btn-menu-return" data-i18n="mainMenuBtn">Ana Menüye Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/matter.min.js"></script>
+  <script src="./vendor/mp4-muxer.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
