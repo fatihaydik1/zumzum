@@ -130,12 +130,31 @@ input {
   flex-wrap: wrap;
 }
 
-.brand-text h1 {
+.brand-text h1,
+.brand-wordmark {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
   color: var(--ink-primary);
+}
+
+.brand-goethe {
+  font-family: 'Dancing Script', 'Brush Script MT', cursive;
+  font-size: 1.58rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+}
+
+.brand-zumzum {
+  font-family: 'Syne', var(--font-sans);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
+  color: var(--accent-warm);
 }
 
 .brand-text p {

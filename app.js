@@ -14,8 +14,8 @@
   // --------------------------------------------------------------------------
   const I18N = {
     tr: {
-      pageTitle: 'Fanus — Birleşme Animasyonu',
-      appTitle: 'Fanus',
+      pageTitle: 'Goethe zumzum',
+      appTitle: 'Goethe zumzum',
       appSubtitle: 'Fizik ve nesne birleşme animasyonu',
       physicsTitle: 'Fizik Ayarları',
       physicsDesc: 'Düşüş hızı ve çarpışma sekme oranı.',
@@ -109,8 +109,8 @@
       shareVideoBtn: 'Videoyu Kaydet / Paylaş'
     },
     en: {
-      pageTitle: 'Fanus — Merge Animation',
-      appTitle: 'Fanus',
+      pageTitle: 'Goethe zumzum',
+      appTitle: 'Goethe zumzum',
       appSubtitle: 'Physics and object merge animation',
       physicsTitle: 'Physics',
       physicsDesc: 'Fall speed and collision bounce rate.',
@@ -1344,7 +1344,7 @@
 
   async function triggerVideoDownload(videoInfo, fromUserGesture = false) {
     if (!videoInfo || !videoInfo.url) return;
-    const filename = `fanus-animation.${videoInfo.ext}`;
+    const filename = `goethe-zumzum.${videoInfo.ext}`;
 
     // On iOS Safari / Android Chrome, tapping the button opens the native Share Sheet
     // so users can tap "Save Video" straight to Photos / WhatsApp / Instagram!
@@ -1352,7 +1352,7 @@
       try {
         const file = new File([videoInfo.blob], filename, { type: videoInfo.mime || 'video/mp4' });
         if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'Fanus Animation' });
+          await navigator.share({ files: [file], title: 'Goethe zumzum' });
           return;
         }
       } catch (err) {
@@ -1372,12 +1372,21 @@
     await cancelCanvasRecording();
     revokePreviousVideo();
     initAudioGraph();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try {
+        await audioCtx.resume();
+      } catch (_) {}
+    }
 
     // Draw initial frame immediately
     recCtx.drawImage(dom.canvas, 0, 0, REC_W, REC_H);
 
-    // Strategy 1 (Preferred): WebCodecs H.264 Video + AAC Audio + Mp4Muxer (100% standard non-fragmented fastStart .mp4!)
-    // Eliminates fragmented-MP4 1-second freeze issues on Windows Media Player, QuickTime, iOS & WhatsApp!
+    const nativeMp4Mime = getSupportedMediaRecorderMp4Mime();
+
+    // Strategy 1 (Preferred on Desktop/Android with full WebCodecs A/V):
+    // WebCodecs H.264 Video + AAC Audio + Mp4Muxer (100% standard non-fragmented fastStart .mp4!)
+    // On iOS Safari where AudioEncoder/MediaStreamTrackProcessor is missing, skip video-only WebCodecs
+    // so Strategy 2 (native MP4 MediaRecorder) captures BOTH H.264 video AND AAC audio!
     if (typeof VideoEncoder !== 'undefined' && window.Mp4Muxer) {
       try {
         let videoConfig = null;
@@ -1420,6 +1429,20 @@
               }
             }
           }
+
+          // Never record a silent video-only WebCodecs MP4 if native MP4 MediaRecorder can capture audio!
+          if (!useAudio && nativeMp4Mime) {
+            videoConfig = null;
+          }
+        }
+        if (videoConfig) {
+          let useAudio =
+            typeof AudioEncoder !== 'undefined' &&
+            typeof MediaStreamTrackProcessor !== 'undefined' &&
+            !!recordAudioDest;
+          let audioEncoder = null;
+          let audioReader = null;
+          let audioSampleRate = (audioCtx && audioCtx.sampleRate) || 48000;
 
           const muxerOpts = {
             target: new window.Mp4Muxer.ArrayBufferTarget(),
@@ -2393,7 +2416,9 @@
   function getDynamicPipeHalfWidth() {
     const radii = getRadii();
     const r0 = radii[0] || 20;
-    return Math.max(46, Math.min(76, Math.round(r0 * 1.45 + 14)));
+    const r1 = radii[1] || r0 * 1.3;
+    // Generous throat width so even merged level-2 objects and PNG cutouts pass effortlessly without jamming
+    return Math.max(64, Math.min(96, Math.round(Math.max(r0 * 2.1, r1 * 1.6) + 22)));
   }
 
   // Returns clockwise polyline points from right neck (CX + PW, neckY) around the vessel to left neck (CX - PW, neckY)
@@ -2402,51 +2427,45 @@
     let neckY = CY - R;
 
     if (type === 'flask') {
-      // Wide flat-bottomed Erlenmeyer Alchemy Flask with smooth rounded bottom corners
-      neckY = 262;
+      neckY = 258;
       const rightEdge = [
         { x: CX + pw, y: neckY },
-        { x: CX + pw + 4, y: 292 },
+        { x: CX + pw + 6, y: 288 },
         { x: CX + 174, y: 556 }
       ];
-      // Rounded bottom-right corner arc
       for (let i = 0; i <= 10; i++) {
         const a = -0.25 + (i / 10) * (Math.PI / 2 + 0.25);
         rightEdge.push({ x: CX + 142 + Math.cos(a) * 34, y: 592 + Math.sin(a) * 34 });
       }
-      // Rounded bottom-left corner arc
       const leftArc = [];
       for (let i = 0; i <= 10; i++) {
         const a = Math.PI / 2 + (i / 10) * (Math.PI / 2 + 0.25);
         leftArc.push({ x: CX - 142 + Math.cos(a) * 34, y: 592 + Math.sin(a) * 34 });
       }
-      pts.push(...rightEdge, ...leftArc, { x: CX - 174, y: 556 }, { x: CX - pw - 4, y: 292 }, { x: CX - pw, y: neckY });
+      pts.push(...rightEdge, ...leftArc, { x: CX - 174, y: 556 }, { x: CX - pw - 6, y: 288 }, { x: CX - pw, y: neckY });
       return { pts, neckY, pw, accentTint: 'rgba(110, 225, 200, 0.08)', strokeColor: 'rgba(175, 240, 235, 0.62)' };
     }
 
     if (type === 'hourglass') {
-      // Sculpted dual-chamber Hourglass with generous waist so large balls cascade dynamically
-      neckY = 258;
-      const waistHalf = Math.max(70, Math.min(96, pw + 24));
+      neckY = 256;
+      const waistHalf = Math.max(92, Math.min(116, pw + 26));
       const rightSide = [];
       const steps = 38;
       for (let i = 0; i <= steps; i++) {
-        const u = i / steps; // 0 (top neck) -> 1 (bottom center-right)
+        const u = i / steps;
         const y = neckY + u * (624 - neckY);
         let halfW;
         if (u < 0.08) {
           const k = u / 0.08;
-          halfW = pw + (152 - pw) * Math.sin(k * Math.PI * 0.5);
+          halfW = pw + (156 - pw) * Math.sin(k * Math.PI * 0.5);
         } else if (u < 0.88) {
-          // Smooth double-lobe cosine wave: upper lobe -> waist -> lower lobe
           const wPhase = ((u - 0.08) / 0.80) * Math.PI * 2;
-          const mid = (166 + waistHalf) / 2;
-          const amp = (166 - waistHalf) / 2;
+          const mid = (168 + waistHalf) / 2;
+          const amp = (168 - waistHalf) / 2;
           halfW = mid + amp * Math.cos(wPhase);
         } else {
-          // Rounded bottom bowl closing to center
           const k = (u - 0.88) / 0.12;
-          halfW = 166 * Math.cos(k * Math.PI * 0.5);
+          halfW = 168 * Math.cos(k * Math.PI * 0.5);
         }
         rightSide.push({ x: CX + halfW, y });
       }
@@ -2459,9 +2478,8 @@
     }
 
     if (type === 'hexagon') {
-      // Crisp 6-sided faceted Crystal Hexagon terrarium
-      neckY = 266;
-      const topShoulder = Math.max(pw + 18, 108);
+      neckY = 264;
+      const topShoulder = Math.max(pw + 18, 114);
       pts.push(
         { x: CX + pw, y: neckY },
         { x: CX + topShoulder, y: neckY },
@@ -2476,7 +2494,6 @@
     }
 
     if (type === 'heart') {
-      // Symmetrical parametric Glass Heart vessel
       const sx = 11.4;
       const sy = 11.5;
       const cyHeart = 426;
@@ -2525,7 +2542,6 @@
     const T = 26;
 
     // Build watertight static wall segments along the clockwise vessel polyline
-    // Outward normal for clockwise polyline segment (dx, dy) is (dy / len, -dx / len)
     for (let i = 0; i < geom.pts.length - 1; i++) {
       const p1 = geom.pts[i];
       const p2 = geom.pts[i + 1];
@@ -2544,14 +2560,14 @@
         Bodies.rectangle(midX, midY, len + 10, T, {
           isStatic: true,
           angle,
-          friction: 0.08,
+          friction: 0.06,
           restitution: state.bounceRate
         })
       );
     }
 
-    // Top feeding pipe walls connected cleanly to the vessel neck
-    const pipeBot = geom.neckY + 6;
+    // Top feeding pipe walls ending cleanly flush at geom.neckY (zero inward lip!) with ultra-low friction
+    const pipeBot = geom.neckY;
     const pipeLen = Math.max(24, pipeBot - PIPE_TOP);
     [-1, 1].forEach((side) => {
       walls.push(
@@ -2562,8 +2578,8 @@
           pipeLen,
           {
             isStatic: true,
-            friction: 0.05,
-            restitution: Math.min(1.0, state.bounceRate)
+            friction: 0.01,
+            restitution: Math.min(0.85, state.bounceRate)
           }
         )
       );
@@ -2749,12 +2765,13 @@
 
     if (pipeBlocked) {
       if (!blockedSince) blockedSince = now;
-      if (now - blockedSince > 2000) {
+      if (now - blockedSince > 1100) {
         blockedSince = now;
         objs.forEach((o) => {
+          const inNeck = o.position.y < CY - R + 55;
           Body.setVelocity(o, {
-            x: o.velocity.x + (Math.random() * 2 - 1) * 2.4,
-            y: o.velocity.y - (1.2 + Math.random() * 1.8)
+            x: o.velocity.x + (Math.random() * 2 - 1) * 2.2,
+            y: inNeck ? Math.max(2.6, o.velocity.y + 2.4) : o.velocity.y - (1.0 + Math.random() * 1.4)
           });
         });
       }

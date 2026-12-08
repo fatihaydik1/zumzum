@@ -1,5 +1,5 @@
-/* Fanus Studio PWA Service Worker — Offline-Capable Network-First Cache */
-const CACHE_NAME = 'fanus-studio-v2';
+/* Goethe zumzum PWA Service Worker — Offline-Capable Network-First Cache */
+const CACHE_NAME = 'goethe-zumzum-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

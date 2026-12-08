@@ -1,13 +1,13 @@
 {
-  "name": "Fanus Animasyon Stüdyosu",
-  "short_name": "Fanus",
-  "description": "Özelleştirilebilir cam fanus fizik ve nesne birleşme animasyonu stüdyosu.",
+  "name": "Goethe zumzum",
+  "short_name": "Goethe zumzum",
+  "description": "Özelleştirilebilir cam fanus fizik ve nesne birleşme animasyonu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090e18",
-  "theme_color": "#131f33",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
   "categories": ["entertainment", "photo", "utilities"],
   "icons": [
     {
